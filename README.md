@@ -32,10 +32,12 @@ I wrote these in `src/metrics.py` and use the same evaluation for every version.
 |---|---|---|---|---|---|
 | V1 BM25 (keyword) | 0.776 | 0.873 | 0.618 | 0.652 | 22 ms |
 | V2 Embeddings (all-MiniLM-L6-v2) | 0.788 | 0.925 | 0.607 | 0.648 | 13 ms |
-| V3 Hybrid (BM25 + embeddings, rank fusion) | - | - | - | - | - |
+| V3 Hybrid (BM25 + embeddings, RRF k=5) | 0.836 | 0.958 | 0.665 | 0.703 | - |
 | V4 Fine-tuned embeddings | - | - | - | - | - |
 
-**Observation:** V2: embeddings and BM25 score almost the same on nDCG@10, but embeddings find more relevant abstracts deeper in the ranking (recall@100: 0.925 vs 0.873), while BM25 ranks its top results slightly better. They retrieve different documents, which motivates hybrid search. V2 uses `all-MiniLM-L6-v2`, a 22M-parameter sentence-embedding model, with cosine similarity over precomputed document embeddings.
+**Observation V2:** embeddings and BM25 score almost the same on nDCG@10, but embeddings find more relevant abstracts deeper in the ranking (recall@100: 0.925 vs 0.873), while BM25 ranks its top results slightly better. They retrieve different documents, which motivates hybrid search. V2 uses `all-MiniLM-L6-v2`, a 22M-parameter sentence-embedding model, with cosine similarity over precomputed document embeddings.
+
+**Observation V3:** hybrid search improves nDCG@10 by about 5 points over either method alone (0.703 vs 0.652 for BM25 and 0.648 for embeddings), and recall@10 by about 5 points. The fusion constant `k` was chosen using the training queries only, then evaluated once on the test queries. The choice barely matters: training nDCG@10 stayed between 0.69 and 0.71 for every `k` from 1 to 100.
 
 ## Plan
 

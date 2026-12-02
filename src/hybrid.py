@@ -22,7 +22,7 @@ def main():
 
     # Choose the RRF constant k on the TRAIN queries only
     best_k, best_ndcg = None, -1.0
-    for k in [10, 30, 60, 100]:
+    for k in [1, 3, 5, 10, 30, 60, 100]:
         run = {q: rrf(list(pair), k)[:100] for q, pair in train_lists.items()}
         ndcg = evaluate(run, train_qrels)["ndcg@10"]
         print(f"k={k:3}  train nDCG@10 = {ndcg:.4f}")
