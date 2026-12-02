@@ -31,9 +31,11 @@ I wrote these in `src/metrics.py` and use the same evaluation for every version.
 | Version | recall@10 | recall@100 | MRR@10 | nDCG@10 | Time per query |
 |---|---|---|---|---|---|
 | V1 BM25 (keyword) | 0.776 | 0.873 | 0.618 | 0.652 | 22 ms |
-| V2 Embeddings (pretrained) | - | - | - | - | - |
+| V2 Embeddings (all-MiniLM-L6-v2) | 0.788 | 0.925 | 0.607 | 0.648 | 13 ms |
 | V3 Hybrid (BM25 + embeddings, rank fusion) | - | - | - | - | - |
 | V4 Fine-tuned embeddings | - | - | - | - | - |
+
+**Observation:** V2: embeddings and BM25 score almost the same on nDCG@10, but embeddings find more relevant abstracts deeper in the ranking (recall@100: 0.925 vs 0.873), while BM25 ranks its top results slightly better. They retrieve different documents, which motivates hybrid search. V2 uses `all-MiniLM-L6-v2`, a 22M-parameter sentence-embedding model, with cosine similarity over precomputed document embeddings.
 
 ## Plan
 
