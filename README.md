@@ -1,0 +1,44 @@
+# SciSearch
+
+A search engine for scientific claims, built to measure how much meaning-based (embedding) search improves on keyword search, and whether a small model can serve it from a free 512 MB server.
+
+I build it in versions and evaluate every version on the same test set with the same code.
+
+**Dataset:** SciFact from the BEIR benchmark (5,183 scientific abstracts, 300 test queries, each with human-labeled relevant abstracts). The data is not included in this repo; a script downloads it.
+
+## Run locally
+
+```
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python scripts/download_data.py
+python -m src.bm25_baseline
+```
+
+If the script cannot download the file (a certificate error on some Windows setups), download the zip in a browser from the URL printed in the error message and save it as `data/scifact.zip`, then run the script again.
+
+## Metrics
+
+- **recall@k:** of the abstracts that are relevant to a query, the share found in the top k results.
+- **MRR@10:** 1 divided by the rank of the first relevant result (0 if none is in the top 10).
+- **nDCG@10:** like recall, but relevant results count more when they rank higher.
+
+I wrote these in `src/metrics.py` and use the same evaluation for every version.
+
+## Results (test set, 300 queries)
+
+| Version | recall@10 | recall@100 | MRR@10 | nDCG@10 | Time per query |
+|---|---|---|---|---|---|
+| V1 BM25 (keyword) | 0.776 | 0.873 | 0.618 | 0.652 | 22 ms |
+| V2 Embeddings (pretrained) | - | - | - | - | - |
+| V3 Hybrid (BM25 + embeddings, rank fusion) | - | - | - | - | - |
+| V4 Fine-tuned embeddings | - | - | - | - | - |
+
+## Plan
+
+- V1: BM25 keyword baseline (done)
+- V2: dense retrieval with a small pretrained sentence-embedding model
+- V3: hybrid search with reciprocal rank fusion
+- V4: fine-tune the embedding model on the training queries (free GPU on Kaggle)
+- V5: quantized ONNX model, search API and small web page, deployed on a free 512 MB server
