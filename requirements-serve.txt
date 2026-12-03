@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+numpy
+rank-bm25
+onnxruntime
+tokenizers

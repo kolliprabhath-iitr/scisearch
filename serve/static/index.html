@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SciSearch</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 1100px; margin: 24px auto; padding: 0 16px; color: #222; }
+    h1 { margin-bottom: 4px; }
+    .sub { color: #666; margin-top: 0; }
+    form { display: flex; gap: 8px; margin: 16px 0 8px; }
+    input[type=text] { flex: 1; padding: 10px; font-size: 15px; }
+    button { padding: 10px 16px; cursor: pointer; }
+    .examples { font-size: 13px; margin-bottom: 8px; }
+    .examples a { margin-right: 14px; cursor: pointer; color: #1c7ed6; }
+    #status { color: #666; font-size: 13px; min-height: 20px; }
+    .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 12px; }
+    @media (max-width: 800px) { .cols { grid-template-columns: 1fr; } }
+    .col h2 { font-size: 16px; border-bottom: 2px solid #dee2e6; padding-bottom: 6px; }
+    .hit { margin: 10px 0; padding: 8px; background: #f8f9fa; border-radius: 6px; font-size: 13px; }
+    .hit b { display: block; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <h1>SciSearch</h1>
+  <p class="sub">Search 5,183 scientific abstracts. Compare keyword search (BM25), embedding search, and hybrid search side by side.</p>
+
+  <form id="form">
+    <input type="text" id="q" placeholder="Type a scientific claim, e.g. Aspirin reduces the risk of colorectal cancer" required minlength="2">
+    <button type="submit">Search</button>
+  </form>
+  <div class="examples">
+    Try:
+    <a>Aspirin reduces the risk of colorectal cancer</a>
+    <a>Vitamin D supplementation prevents fractures</a>
+    <a>Exercise improves symptoms of depression</a>
+  </div>
+  <div id="status"></div>
+
+  <div class="cols">
+    <div class="col"><h2>BM25 (keywords)</h2><div id="bm25"></div></div>
+    <div class="col"><h2>Embeddings (meaning)</h2><div id="dense"></div></div>
+    <div class="col"><h2>Hybrid (both, fused)</h2><div id="hybrid"></div></div>
+  </div>
+
+  <script>
+    function render(id, hits) {
+      const box = document.getElementById(id);
+      box.innerHTML = "";
+      hits.forEach((h) => {
+        const div = document.createElement("div");
+        div.className = "hit";
+        const title = document.createElement("b");
+        title.textContent = h.rank + ". " + (h.title || "(no title)");
+        const text = document.createElement("span");
+        text.textContent = h.snippet + (h.snippet.length >= 300 ? "..." : "");
+        div.append(title, text);
+        box.appendChild(div);
+      });
+    }
+
+    async function run(q) {
+      const status = document.getElementById("status");
+      status.textContent = "Searching...";
+      try {
+        const res = await fetch("/search?k=5&q=" + encodeURIComponent(q));
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        render("bm25", data.bm25);
+        render("dense", data.dense);
+        render("hybrid", data.hybrid);
+        status.textContent = "BM25 " + data.ms.bm25 + " ms, embeddings " + data.ms.dense + " ms";
+      } catch (e) {
+        status.textContent = "Search failed: " + e.message;
+      }
+    }
+
+    document.getElementById("form").onsubmit = (e) => {
+      e.preventDefault();
+      run(document.getElementById("q").value);
+    };
+    document.querySelectorAll(".examples a").forEach((a) => {
+      a.onclick = () => {
+        document.getElementById("q").value = a.textContent;
+        run(a.textContent);
+      };
+    });
+  </script>
+</body>
+</html>
