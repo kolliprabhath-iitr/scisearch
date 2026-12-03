@@ -18,13 +18,25 @@ def tokenize(text):
 class Retrievers:
     """Holds the BM25 index and the dense index so both can be queried."""
 
-    def __init__(self):
+    def __init__(self, model_name=MODEL_NAME, cache=CACHE):
         self.corpus = load_corpus()
         self.queries = load_queries()
         self.doc_ids = list(self.corpus.keys())
         self.bm25 = BM25Okapi([tokenize(self.corpus[d]) for d in self.doc_ids])
-        self.model = SentenceTransformer(MODEL_NAME)
-        self.doc_emb = np.load(CACHE)  # created by src.dense on Day 2
+        self.model = SentenceTransformer(model_name)
+
+        cache = Path(cache)
+        if cache.exists():
+            self.doc_emb = np.load(cache)
+        else:
+            print("Embedding documents (a few minutes on CPU)...")
+            self.doc_emb = self.model.encode(
+                [self.corpus[d] for d in self.doc_ids],
+                batch_size=64,
+                show_progress_bar=True,
+                normalize_embeddings=True,
+            )
+            np.save(cache, self.doc_emb)
 
     def bm25_rank(self, qid, k=100):
         scores = self.bm25.get_scores(tokenize(self.queries[qid]))
