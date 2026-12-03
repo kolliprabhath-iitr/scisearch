@@ -5,7 +5,7 @@ from src.data import load_qrels
 from src.metrics import evaluate
 from src.retrievers import Retrievers, rrf
 
-FT_MODEL = "models/finetuned-minilm/finetuned-minilm"
+FT_MODEL = "models/finetuned-minilm"
 FT_CACHE = Path("data/doc_embeddings_finetuned.npy")
 RRF_K = 5  # fixed from V3. We do NOT re-tune it, because the fine-tuned model has seen the train queries.
 
