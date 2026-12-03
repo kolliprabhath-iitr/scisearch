@@ -8,17 +8,34 @@ I build it in versions and evaluate every version on the same test set with the 
 
 ## Run locally
 
+Setup:
+
 ```
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 python scripts/download_data.py
-python -m src.bm25_baseline
-python scripts/export_onnx.py
-python -m src.eval_onnx
 ```
 
-If the script cannot download the file (a certificate error on some Windows setups), download the zip in a browser from the URL printed in the error message and save it as `data/scifact.zip`, then run the script again.
+Run each version (all use the same test queries and metrics):
+
+```
+python -m src.bm25_baseline      # V1: BM25 keyword search
+python -m src.dense              # V2: pretrained embeddings
+python -m src.hybrid             # V3: hybrid search with rank fusion
+```
+
+V4 needs a fine-tuned model, which is not stored in this repo. Train it by running `notebooks/finetune_kaggle.ipynb` on a free Kaggle GPU (about 15 seconds of training), download the result, and extract it so that `models/finetuned-minilm/` contains `config.json`, `model.safetensors` and `modules.json`. Then:
+
+```
+python -m src.finetuned          # V4: fine-tuned embeddings and hybrid
+python scripts/export_onnx.py    # export to ONNX and quantize to int8
+python -m src.eval_onnx          # V5: evaluate the int8 ONNX model, no PyTorch
+```
+
+Results are saved as JSON files in `results/`.
+
+If `scripts/download_data.py` fails with a certificate error, download the zip in a browser from the URL in the script and save it as `data/scifact.zip`, then run the script again.
 
 ## Metrics
 
